@@ -8,7 +8,7 @@ export const initialBuilder:Builder={bread:'brioche',meat:'single',cheese:'chedd
 const pick=(group:typeof options.bread,id:string)=>group.find(o=>o.id===id);
 export function buildBurger(b:Builder){
  const list=[pick(options.bread,b.bread),pick(options.meat,b.meat),pick(options.cheese,b.cheese),...options.extras.filter(e=>b.extras.includes(e.id))].filter((v):v is NonNullable<typeof v>=>!!v);
- return {id:'custom-'+[b.bread,b.meat,b.cheese,...options.extras.filter(e=>b.extras.includes(e.id)).map(e=>e.id)].join('-'),name:'Meu Brasa',unitPrice:list.reduce((sum,o)=>sum+o.price,0),details:list.map(o=>o.label).join(', ')};
+ return {id:'custom-'+[b.bread,b.meat,b.cheese,...options.extras.filter(e=>b.extras.includes(e.id)).map(e=>e.id)].join('-'),name:'Meu '+restaurant.name,unitPrice:list.reduce((sum,o)=>sum+o.price,0),details:list.map(o=>o.label).join(', ')};
 }
 export function addCart(cart:CartItem[],item:Omit<CartItem,'quantity'>,quantity=1):CartItem[]{
  if(!Number.isInteger(quantity)||quantity<1)return cart;
