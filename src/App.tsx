@@ -13,13 +13,52 @@ function persist(key:string,value:unknown){try{localStorage.setItem(key,JSON.str
 function Brand(){return <a className="brand" href="#inicio" aria-label={r.name+' — início'}><Flame size={29} fill="currentColor"/><span>{r.name}<small>{r.tagline}</small></span></a>}
 function SectionTitle({eyebrow,title,copy}:{eyebrow:string;title:string;copy?:string}){return <div className="section-title"><span className="eyebrow">{eyebrow}</span><h2>{title}</h2>{copy&&<p>{copy}</p>}</div>}
 function Dialog({title,onClose,children}:{title:string;onClose:()=>void;children:ReactNode}){const ref=useRef<HTMLDialogElement>(null);useEffect(()=>{const d=ref.current!;d.showModal();return()=>{if(d.open)d.close()}},[]);return <dialog ref={ref} className="dialog" onCancel={e=>{e.preventDefault();onClose()}} onClick={e=>{if(e.target===e.currentTarget)onClose()}} aria-label={title}><div className="dialog-inner"><div className="dialog-head"><h2>{title}</h2><button className="icon-btn" aria-label="Fechar" onClick={onClose}><X/></button></div>{children}</div></dialog>}
-function BurgerLayers({assembled=false}:{assembled?:boolean}){return <div className={'burger-layers '+(assembled?'assembled':'')} role="img" aria-label={assembled?'Hambúrguer montado em ilustração original':'Ilustração original das camadas de um burger: pão, picles, queijo, carne e pão'}><div className="layer bun-top"><i/><i/><i/><i/><i/></div><div className="layer pickle"/><div className="layer cheese"/><div className="layer patty"/><div className="layer sauce"/><div className="layer bun-bottom"/></div>}
 function Craft(){const ref=useRef<HTMLElement>(null);const [step,setStep]=useState(0);const [temp,setTemp]=useState(200);
 useEffect(()=>{const ctx=gsap.matchMedia();ctx.add('(prefers-reduced-motion: no-preference)',()=>{const node=ref.current!;const trigger=ScrollTrigger.create({trigger:node,start:'top 118px',end:'+=130%',pin:node.querySelector('.craft-pin'),pinSpacing:true,scrub:0.3,onUpdate:self=>{setStep(Math.min(2,Math.floor(self.progress*3)));setTemp(Math.round(200+self.progress*30))}});return()=>trigger.kill()});return()=>ctx.revert()},[]);
 const stage=stages[step];return <section id="oficio" className="craft" ref={ref}><div className="craft-pin"><div className="craft-frame"><div className="view-corner tl"/><div className="view-corner tr"/><div className="view-corner bl"/><div className="view-corner br"/>
 <div className="craft-photo">{stages.map((s,i)=><img key={s.image} src={img(s.image)} className={step===i?'visible':''} alt="" loading="lazy"/>)}</div><div className="craft-shade"/>
 <div className="craft-content"><span className="eyebrow"><Flame size={15}/> O ofício da chapa</span><span className="craft-caption">{stage.eyebrow}</span><h2>{stage.title}</h2><p>{stage.copy}</p><div className="temperature"><span>{temp}°C</span><small>Temperatura ilustrativa · demo</small></div><div className="scene-nav" aria-label="Cenas da chapa">{stages.map((s,i)=><button key={s.image} aria-pressed={step===i} onClick={()=>{setStep(i);setTemp(s.temperature)}} aria-label={s.eyebrow}>{String(i+1).padStart(2,'0')}</button>)}</div></div><div className="craft-rail"><span>CHAPA</span><span className="rail-track"><i style={{height:(step+1)/3*100+'%'}}/></span><span>{r.name}</span></div></div></div></section>}
-function Ingredients(){const el=useRef<HTMLElement>(null);const [assembled,setAssembled]=useState(false);useEffect(()=>{const media=gsap.matchMedia();media.add('(prefers-reduced-motion: no-preference)',()=>{const layers=el.current!.querySelectorAll<HTMLElement>('.layer');const t=gsap.timeline({scrollTrigger:{trigger:el.current,start:'top 75%',end:'bottom 75%',scrub:true}});t.to(layers,{y:(i)=>[112,55,21,-15,-49,-102][i],ease:'none',duration:1});return()=>{t.kill();gsap.set(layers,{clearProps:'transform'})}});return()=>media.revert()},[]);return <section className="section ingredients" id="ingredientes" ref={el}><div><SectionTitle eyebrow="Anatomia do sabor" title="Camada por camada." copy="Texturas diferentes, combinadas para uma mordida equilibrada."/><ul className="ingredient-list">{['Brioche tostado','Picles e frescor','Queijo derretido','Smash com crosta','Molho da casa'].map((x,i)=><li key={x}><span>0{i+1}</span>{x}</li>)}</ul><button className="outline-btn" onClick={()=>setAssembled(!assembled)}>{assembled?'Separar ingredientes':'Montar as camadas'} <ArrowRight size={17}/></button></div><div className="layer-stage"><BurgerLayers assembled={assembled}/></div></section>}
+const ingredientDetails=[
+ {name:'Brioche tostado',description:'Duas metades douradas, macias por dentro e tostadas por fora.'},
+ {name:'Picles e frescor',description:'Fatias crocantes com acidez que equilibra a riqueza da carne.'},
+ {name:'Queijo derretido',description:'Cheddar cremoso que envolve a carne e acrescenta sabor.'},
+ {name:'Smash com crosta',description:'Carne prensada na chapa, com bordas irregulares e crosta caramelizada.'},
+ {name:'Molho da casa',description:'Uma camada cremosa de molho que une os ingredientes.'}
+] as const;
+const ingredientPhotos=[
+ {file:'layer-brioche-top.webp',alt:'Metade superior de brioche tostado e dourado',width:433,height:206,ingredient:0},
+ {file:'layer-pickles.webp',alt:'Fatias verdes de picles sobrepostas',width:455,height:161,ingredient:1},
+ {file:'layer-cheddar.webp',alt:'Fatia de cheddar derretido com bordas onduladas',width:456,height:184,ingredient:2},
+ {file:'layer-smash.webp',alt:'Disco de carne smash com crosta dourada e irregular',width:490,height:180,ingredient:3},
+ {file:'layer-sauce.webp',alt:'Camada cremosa de molho da casa de cor alaranjada',width:451,height:170,ingredient:4},
+ {file:'layer-brioche-bottom.webp',alt:'Metade inferior de brioche com a superfície tostada',width:455,height:198,ingredient:0}
+] as const;
+function Ingredients(){
+ const [assembled,setAssembled]=useState(false);
+ const [selected,setSelected]=useState<number|null>(null);
+ const [hovered,setHovered]=useState<number|null>(null);
+ const [focused,setFocused]=useState<number|null>(null);
+ const active=hovered??focused??selected;
+ return <section className="section ingredients" id="ingredientes" aria-label="Anatomia do sabor">
+  <div className="ingredient-heading"><SectionTitle eyebrow="Anatomia do sabor" title="Camada por camada." copy="Texturas diferentes, combinadas para uma mordida equilibrada."/></div>
+  <figure className="layer-stage">
+   <div id="ingredient-photos" role="group" className={'ingredient-photos'+(assembled?' is-assembled':'')+(active!==null?' has-active':'')} aria-label={assembled?'Hambúrguer montado em seis camadas fotográficas':'Seis camadas fotográficas separadas do hambúrguer'}>
+    {ingredientPhotos.map(photo=><img key={photo.file} className={'ingredient-photo'+(active===photo.ingredient?' is-highlighted':'')} src={img(photo.file)} alt={photo.alt} width={photo.width} height={photo.height} loading="lazy" decoding="async"/>)}
+   </div>
+   <figcaption id="ingredient-description" className="ingredient-description" aria-live="polite">
+    {active!==null?<><strong>{ingredientDetails[active].name}</strong><p>{ingredientDetails[active].description}</p></>:<p>Selecione um ingrediente para conhecer cada camada.</p>}
+   </figcaption>
+  </figure>
+  <div className="ingredient-controls">
+   <ul className="ingredient-list">{ingredientDetails.map((ingredient,i)=><li key={ingredient.name}>
+    <button type="button" className={active===i?'is-active':''} aria-pressed={selected===i} aria-controls="ingredient-photos ingredient-description" onPointerEnter={e=>{if(e.pointerType==='mouse')setHovered(i)}} onPointerLeave={()=>setHovered(null)} onFocus={()=>setFocused(i)} onBlur={()=>setFocused(null)} onClick={()=>setSelected(current=>current===i?null:i)}>
+      <span aria-hidden="true">{String(i+1).padStart(2,'0')}</span>{ingredient.name}<ChevronRight size={17} aria-hidden="true"/>
+    </button>
+   </li>)}</ul>
+   <button type="button" className="outline-btn ingredient-toggle" aria-pressed={assembled} aria-controls="ingredient-photos" onClick={()=>{setAssembled(value=>!value);setSelected(null);setHovered(null);setFocused(null)}}>{assembled?'Separar ingredientes':'Montar as camadas'} <ArrowRight size={17} aria-hidden="true"/></button>
+  </div>
+ </section>
+}
 export default function App(){
 const [cart,setCart]=useState<CartItem[]>(()=>{try{return readCart(localStorage.getItem('brasa-cart'))}catch{return []}});
 const [favorites,setFavorites]=useState<string[]>(()=>{const f=readStorage<unknown>('brasa-favorites',[]);return Array.isArray(f)?f.filter(v=>typeof v==='string'):[]});
