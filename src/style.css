@@ -10,12 +10,12 @@
 
 /* Foto gastronômica no montador; a ilustração de camadas continua na anatomia. */
 .builder-visual{isolation:isolate;min-height:0;align-self:stretch;background:#18100c}
-.builder-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:-2}
+.builder-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center 38%;z-index:-2}
 .builder-visual::after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#100c09e8 0%,#100c0980 24%,transparent 55%);z-index:-1;pointer-events:none}
 .builder-caption{right:24px}
 .builder-caption p{margin-top:12px;color:#f1dfcc;font-size:12px;line-height:1.4}
 .product--no-photo{align-self:start;min-height:0}
 .product--no-photo .product-body{padding-top:20px}
 .product--no-photo .product-name,.product--no-photo .eyebrow{max-width:calc(100% - 50px)}
-@media(max-width:850px){.builder-visual{min-height:0;aspect-ratio:1.7}.builder-photo{object-position:center 48%}}
+@media(max-width:850px){.builder-visual{min-height:0;aspect-ratio:1.7}.builder-photo{object-fit:cover;object-position:center 48%}}
 @media(max-width:560px){.builder-visual{aspect-ratio:1.15}.builder-caption{bottom:16px;right:16px}}
